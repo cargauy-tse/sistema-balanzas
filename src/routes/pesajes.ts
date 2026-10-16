@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { Op } from "sequelize";
+import { Op, WhereOptions } from "sequelize";
 import { Pesaje } from "../models/Pesaje";
 
 export const pesajesRouter = Router();
@@ -13,8 +13,13 @@ function esFechaValida(s: string): boolean {
 pesajesRouter.get("/pesajes", async (req, res) => {
   const { matricula, fechaInicio, fechaFin } = req.query;
 
-  if (typeof matricula !== "string" || !matricula) {
-    return res.status(400).json({ error: "Falta el parámetro matricula" });
+  // matricula es opcional: sin ella se devuelven los pesajes de todos los
+  // vehiculos en el rango (lo usa la auditoria periodica de carga.uy)
+  if (
+    matricula !== undefined &&
+    (typeof matricula !== "string" || !matricula.trim())
+  ) {
+    return res.status(400).json({ error: "matricula no puede ser vacía" });
   }
   if (typeof fechaInicio !== "string" || !fechaInicio) {
     return res.status(400).json({ error: "Falta el parámetro fechaInicio" });
@@ -46,16 +51,32 @@ pesajesRouter.get("/pesajes", async (req, res) => {
       .json({ error: "pageSize debe ser un entero entre 1 y 100" });
   }
 
+  const where: WhereOptions = {
+    fecha: { [Op.between]: [fechaInicio, fechaFin] },
+  };
+  if (typeof matricula === "string") {
+    where.matricula = matricula;
+  }
+
   try {
     const { rows, count } = await Pesaje.findAndCountAll({
-      where: { matricula, fecha: { [Op.between]: [fechaInicio, fechaFin] } },
-      order: [["timestamp", "ASC"]],
-      attributes: ["timestamp", "peso"],
+      where,
+      // El id desempata pesajes con el mismo timestamp, para que el orden sea
+      // estable entre paginas
+      order: [
+        ["timestamp", "ASC"],
+        ["id", "ASC"],
+      ],
+      attributes: ["matricula", "timestamp", "peso"],
       limit: pageSize,
       offset: (page - 1) * pageSize,
     });
     res.json({
-      data: rows.map((p) => ({ timestamp: p.timestamp, peso: p.peso })),
+      data: rows.map((p) => ({
+        matricula: p.matricula,
+        timestamp: p.timestamp,
+        peso: p.peso,
+      })),
       page,
       pageSize,
       total: count,
