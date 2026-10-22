@@ -17,16 +17,20 @@ Insertar un pesaje a mano (`fecha` es el día en hora de Uruguay, `timestamp` el
 ```
 sqlite3 balanzas.db "INSERT INTO pesajes (id, matricula, fecha, timestamp, peso) VALUES ('1','SBA1234','2026-10-01','2026-10-01T14:32:10.000Z',15230);"
 ```
-Consultar:
+Consultar los pesajes de un vehículo:
 ```
 curl "http://localhost:3000/pesajes?matricula=SBA1234&fechaInicio=2026-10-01&fechaFin=2026-10-03"
+```
+`matricula` es opcional: sin ella se devuelven los pesajes de todos los vehículos en el rango (es la consulta que hace la auditoría periódica de pesajes de carga.uy):
+```
+curl "http://localhost:3000/pesajes?fechaInicio=2026-10-01&fechaFin=2026-10-03&pageSize=100"
 ```
 Parámetros opcionales de paginación: `page` (por defecto 1) y `pageSize` (por defecto 20, máximo 100).
 Respuesta:
 ```
-{ "data": [{"timestamp":"2026-10-01T14:32:10.000Z","peso":15230}], "page": 1, "pageSize": 20, "total": 1, "totalPages": 1 }
+{ "data": [{"matricula":"SBA1234","timestamp":"2026-10-01T14:32:10.000Z","peso":15230}], "page": 1, "pageSize": 20, "total": 1, "totalPages": 1 }
 ```
-`data` está ordenada por timestamp.
+`data` está ordenada por timestamp (y por id ante empates, para que el orden sea estable entre páginas).
 Rango inclusivo en ambos extremos. Sin resultados → `data: []`. Parámetros faltantes o fechas inválidas → 400 `{"error":"..."}`.
 
 ## Seed (opcional)
