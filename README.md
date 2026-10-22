@@ -34,4 +34,11 @@ Respuesta:
 Rango inclusivo en ambos extremos. Sin resultados → `data: []`. Parámetros faltantes o fechas inválidas → 400 `{"error":"..."}`.
 
 ## Seed (opcional)
-`npm run seed` carga 3 pesajes de ejemplo para `SBA1234` (2 el 2026-09-29 y 1 el 2026-10-02) y 2 de ayer para `SAB1234`, el vehículo del seed de cargauy-backend: uno en regla (31500 kg) y otro con exceso de carga (40250 kg, el máximo permitido es 38400 kg). Se puede correr varias veces sin duplicar.
+Carga 22 pesajes de ejemplo para 5 matrículas (`SBA1234`, `SAB5678`, `STU9012`, `MTD4321`, `FTP7788`) entre 2026-09-28 y 2026-10-10.
+Incluye pasadas de madrugada en UTC que corresponden al día anterior en Uruguay. Se puede correr varias veces sin duplicar.
+
+Por HTTP, con el servidor levantado:
+```
+curl http://localhost:3000/seed     # → {"cargados":22}
+```
+O por línea de comandos: `npm run seed`.
