@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { Op, WhereOptions } from "sequelize";
+import { autenticado } from "../autenticacion";
+import { estadoNodo } from "../estado";
 import { Pesaje } from "../models/Pesaje";
 
 export const pesajesRouter = Router();
@@ -10,7 +12,12 @@ function esFechaValida(s: string): boolean {
   return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
-pesajesRouter.get("/pesajes", async (req, res) => {
+pesajesRouter.get("/pesajes", autenticado, async (req, res) => {
+  // Apagado desde el backoffice: se comporta como un sistema caido
+  if (!estadoNodo.estaEncendido()) {
+    return res.status(503).json({ error: "El nodo de balanzas está apagado" });
+  }
+
   const { matricula, fechaInicio, fechaFin } = req.query;
 
   // matricula es opcional: sin ella se devuelven los pesajes de todos los
@@ -71,6 +78,7 @@ pesajesRouter.get("/pesajes", async (req, res) => {
       limit: pageSize,
       offset: (page - 1) * pageSize,
     });
+    estadoNodo.registrarConsulta();
     res.json({
       data: rows.map((p) => ({
         matricula: p.matricula,
