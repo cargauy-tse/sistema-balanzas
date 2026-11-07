@@ -1,4 +1,5 @@
 import { config } from "./config";
+import { log } from "./log";
 import { Pesaje } from "./models/Pesaje";
 
 /**
@@ -20,14 +21,14 @@ class EstadoNodo {
   encender(): void {
     if (!this.encendido) {
       this.encendido = true;
-      console.log(`Nodo ${config.nombre} encendido`);
+      log.info(`Nodo ${config.nombre} encendido`);
     }
   }
 
   apagar(): void {
     if (this.encendido) {
       this.encendido = false;
-      console.log(`Nodo ${config.nombre} apagado: /pesajes responde 503`);
+      log.info(`Nodo ${config.nombre} apagado: /pesajes responde 503`);
     }
   }
 

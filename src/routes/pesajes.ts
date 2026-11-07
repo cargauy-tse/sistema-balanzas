@@ -2,6 +2,7 @@ import { Router } from "express";
 import { Op, WhereOptions } from "sequelize";
 import { autenticado } from "../autenticacion";
 import { estadoNodo } from "../estado";
+import { log } from "../log";
 import { Pesaje } from "../models/Pesaje";
 
 export const pesajesRouter = Router();
@@ -15,6 +16,7 @@ function esFechaValida(s: string): boolean {
 pesajesRouter.get("/pesajes", autenticado, async (req, res) => {
   // Apagado desde el backoffice: se comporta como un sistema caido
   if (!estadoNodo.estaEncendido()) {
+    log.warn("Consulta de pesajes rechazada: el nodo esta apagado");
     return res.status(503).json({ error: "El nodo de balanzas está apagado" });
   }
 
@@ -79,6 +81,10 @@ pesajesRouter.get("/pesajes", autenticado, async (req, res) => {
       offset: (page - 1) * pageSize,
     });
     estadoNodo.registrarConsulta();
+    log.info(
+      { matricula: matricula ?? null, fechaInicio, fechaFin, page, pageSize, total: count, devueltos: rows.length },
+      "Consulta de pesajes atendida",
+    );
     res.json({
       data: rows.map((p) => ({
         matricula: p.matricula,
@@ -91,7 +97,7 @@ pesajesRouter.get("/pesajes", autenticado, async (req, res) => {
       totalPages: Math.ceil(count / pageSize),
     });
   } catch (err) {
-    console.error(err);
+    log.error({ err }, "No se pudo consultar los pesajes");
     res.status(500).json({ error: "Error interno" });
   }
 });

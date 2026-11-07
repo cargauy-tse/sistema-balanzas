@@ -18,8 +18,14 @@ Variables de entorno:
 | `NODO_NOMBRE` | `balanzas` | Nombre del nodo. Conviene que sea el mismo con que se lo da de alta en el backoffice |
 | `NODO_TOKEN` | (vacío) | Header `x-admin-token` que exigen `/pesajes`, `/seed` y la API de control. Obligatorio con `NODE_ENV=production`. Tiene que ser igual al `NODOS_PERIFERICOS_TOKEN` del núcleo |
 | `ESTADO_INICIAL` | `encendido` | `encendido` o `apagado` (no atiende `/pesajes` hasta que el núcleo lo encienda) |
+| `LOG_LEVEL` | `info` | Nivel de los logs (`debug`, `info`, `warn`, `error`) |
 
 Al arrancar se crea el archivo `.db` con la tabla `pesajes` (vacía).
+
+### Logs
+Los logs salen por stdout en JSON, una línea por log (pino). Cada pedido HTTP se loguea al terminar (salvo `/health`) y todos los logs de un pedido llevan `traceId` y `spanId`: si el pedido trae el header `traceparent` (W3C Trace Context, lo manda el núcleo), se usa su `traceId`, así que la consulta de pesajes se puede seguir con el mismo id en los logs del núcleo. La respuesta devuelve el `traceId` en `x-trace-id`.
+
+Para leerlos formateados en desarrollo: `npm run dev:legible`.
 
 ### Varios nodos
 carga.uy puede tener varios nodos de balanzas (por ejemplo, uno por concesionaria de peajes). Cada nodo es
