@@ -3,8 +3,9 @@ import type { NextFunction, Request, Response } from "express";
 import { config } from "./config";
 
 /**
- * Si hay NODO_TOKEN, exige el header `x-admin-token` (el nucleo manda
- * NODOS_PERIFERICOS_TOKEN). Sin token configurado (desarrollo) deja pasar todo.
+ * Si hay NODO_TOKEN, exige el header `x-admin-token` (el nucleo manda la API
+ * key registrada para este nodo). Sin token configurado (desarrollo) deja pasar
+ * todo.
  */
 export function autenticado(req: Request, res: Response, next: NextFunction) {
   const token = config.nodoToken;

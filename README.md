@@ -16,7 +16,7 @@ Variables de entorno:
 | `PORT` | 3000 | Puerto HTTP |
 | `DB_PATH` | `./balanzas.db` | Archivo SQLite con los pesajes |
 | `NODO_NOMBRE` | `balanzas` | Nombre del nodo. Conviene que sea el mismo con que se lo da de alta en el backoffice |
-| `NODO_TOKEN` | (vacío) | Header `x-admin-token` que exigen `/pesajes`, `/seed` y la API de control. Obligatorio con `NODE_ENV=production`. Tiene que ser igual al `NODOS_PERIFERICOS_TOKEN` del núcleo |
+| `NODO_TOKEN` | (vacío) | Header `x-admin-token` que exigen `/pesajes`, `/seed` y la API de control. Obligatorio con `NODE_ENV=production`. Tiene que ser igual a la API key con la que se registra este nodo en el backoffice |
 | `ESTADO_INICIAL` | `encendido` | `encendido` o `apagado` (no atiende `/pesajes` hasta que el núcleo lo encienda) |
 | `LOG_LEVEL` | `info` | Nivel de los logs (`debug`, `info`, `warn`, `error`) |
 
